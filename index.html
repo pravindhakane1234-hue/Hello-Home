@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a18" />
+  <title>Hello Home Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient a1"></div><div class="ambient a2"></div><div class="ambient a3"></div>
+  <div class="mobile-top">
+    <div class="brand-mini"><span>HH</span><div><b>Hello Home</b><small>Pro Control</small></div></div>
+    <button class="icon-btn" id="menuBtn">☰</button>
+  </div>
+  <div class="layout">
+    <aside class="side" id="side">
+      <div class="brand"><div class="brand-logo">HH</div><div><h1>Hello Home</h1><p>Private Smart Home</p></div></div>
+      <div class="home-card">
+        <div class="home-photo"></div>
+        <div><b>Anshuk Home</b><span>6 Rooms • 18 Devices</span></div>
+      </div>
+      <nav>
+        <button class="nav active" data-page="home"><span>⌂</span> Overview</button>
+        <button class="nav" data-page="rooms"><span>▦</span> Rooms</button>
+        <button class="nav" data-page="devices"><span>◉</span> Devices</button>
+        <button class="nav" data-page="scenes"><span>✦</span> Scenes</button>
+        <button class="nav" data-page="energy"><span>↯</span> Energy</button>
+        <button class="nav" data-page="voice"><span>●</span> Voice</button>
+        <button class="nav" data-page="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="connection">
+        <div class="signal"><i></i></div>
+        <div><b id="connectionText">Cloud Ready</b><small>MQTT / Firebase optional</small></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="header">
+        <div>
+          <p class="label">Good evening, Pravin</p>
+          <h2 id="pageTitle">Smart Home Overview</h2>
+        </div>
+        <div class="header-actions">
+          <button class="soft" id="installBtn">Install App</button>
+          <button class="soft" id="themeBtn">🌙</button>
+          <button class="primary" onclick="openDeviceModal()">+ Add Device</button>
+        </div>
+      </header>
+
+      <section class="page active" id="home">
+        <div class="hero-pro">
+          <div class="hero-content">
+            <p class="label">LIVE SMART AUTOMATION</p>
+            <h3>Control your complete home in one cinematic dashboard.</h3>
+            <p>Designed for ESP8266/ESP32, MQTT, remote control, voice commands, schedules and room-wise automation.</p>
+            <div class="chips"><span>MQTT</span><span>OTA</span><span>Voice</span><span>Unlimited Devices</span></div>
+          </div>
+          <div class="house-visual">
+            <div class="roof"></div><div class="house-body"><div class="window on"></div><div class="window"></div><div class="door"></div><div class="window on"></div></div>
+          </div>
+        </div>
+        <div class="metrics">
+          <article><small>Total Load</small><strong id="loadValue">0 W</strong><em>Realtime estimate</em></article>
+          <article><small>Powered ON</small><strong id="onCount">0</strong><em>Active devices</em></article>
+          <article><small>Today Energy</small><strong id="kwhValue">0.00 kWh</strong><em>Calculated usage</em></article>
+          <article><small>Online</small><strong id="onlineValue">100%</strong><em>Device health</em></article>
+        </div>
+        <div class="split">
+          <div class="panel big"><div class="section-head"><h3>Favourite Controls</h3><button class="text-btn" onclick="showPage('devices')">View all</button></div><div class="device-grid" id="favGrid"></div></div>
+          <div class="panel"><h3>Quick Scenes</h3><div class="scene-list" id="quickScenes"></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="rooms"><div class="section-head"><h3>Rooms</h3><button class="primary" onclick="openDeviceModal()">+ Add Device</button></div><div class="room-grid" id="roomGrid"></div></section>
+      <section class="page" id="devices"><div class="section-head"><h3>All Devices</h3><div class="search"><input id="searchBox" placeholder="Search device or room..." oninput="render()" /></div></div><div class="device-grid all" id="deviceGrid"></div></section>
+      <section class="page" id="scenes"><div class="section-head"><h3>Scenes</h3><button class="primary" onclick="runScene('all_off')">All OFF</button></div><div class="scene-cards" id="sceneCards"></div></section>
+      <section class="page" id="energy"><div class="section-head"><h3>Energy Monitoring</h3><span class="pill">Demo Graph</span></div><div class="panel chart-panel"><canvas id="energyChart" width="900" height="360"></canvas></div></section>
+      <section class="page" id="voice"><div class="voice-card"><div class="voice-orb" id="voiceOrb"><button onclick="toggleVoice()" id="voiceBtn">🎤</button></div><h3>Hello Home Voice Assistant</h3><p>Say: <b>Hello Home bedroom fan on</b>, <b>kitchen socket off</b>, <b>all off</b></p><label class="toggle-line"><input type="checkbox" id="alwaysListen"> Always listen while app is open</label><div class="transcript" id="transcript">Tap microphone to start.</div></div></section>
+      <section class="page" id="settings"><div class="settings-grid"><div class="panel"><h3>MQTT Cloud</h3><input id="mqttUrl" placeholder="wss://your-broker:8084/mqtt" /><input id="mqttUser" placeholder="MQTT Username" /><input id="mqttPass" type="password" placeholder="MQTT Password" /><button class="primary" onclick="saveSettings()">Save Settings</button></div><div class="panel"><h3>Backup</h3><p>Move your setup from mobile to laptop safely.</p><button class="soft" onclick="exportData()">Export JSON</button><input type="file" onchange="importData(event)" accept="application/json"></div><div class="panel"><h3>Command Topic</h3><code>hello-home/device/DEVICE_ID/set</code><pre>{ "deviceId":"bedroom_fan", "state":true }</pre></div></div></section>
+    </main>
+  </div>
+
+  <dialog id="deviceModal"><form method="dialog" class="modal"><h3>Add Smart Device</h3><input id="dName" placeholder="Device Name e.g. Bedroom Fan" /><input id="dRoom" placeholder="Room e.g. Bedroom" /><select id="dType"><option>Light</option><option>Fan</option><option>Socket</option><option>Switch</option><option>AC</option></select><input id="dId" placeholder="Device ID e.g. bedroom_fan" /><div class="modal-actions"><button class="soft">Cancel</button><button type="button" class="primary" onclick="saveDevice()">Save Device</button></div></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
