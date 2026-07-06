@@ -1,0 +1,37 @@
+/*
+  Optional add-on: energy monitoring
+  -----------------------------------
+  Requires an INA219 current/power sensor wired in-line with the load
+  (or on the low-voltage side of a current transformer setup). This is
+  NOT simulated - it reads a real sensor. Skip this file if you don't
+  have the hardware; the base firmware works fine without it.
+
+  Required library: Adafruit INA219 (Arduino Library Manager)
+  Wiring: INA219 SDA -> ESP8266 D2 (GPIO4), SCL -> D1 conflicts with the
+  relay pin in the base sketch above - move the relay to a different GPIO
+  (e.g. D5/GPIO14) if you're adding this sensor.
+
+  Merge the relevant bits of this file into hello_home_esp8266.ino:
+  add the #include and object at the top, call ina219.begin() in setup(),
+  and call publishEnergy() every few seconds inside loop().
+*/
+
+#include <Wire.h>
+#include <Adafruit_INA219.h>
+
+Adafruit_INA219 ina219;
+unsigned long lastEnergyPublish = 0;
+char topicEnergy[64]; // build as "hellohome/<DEVICE_ID>/energy" in setup()
+
+void publishEnergy(PubSubClient& mqtt) {
+  if (millis() - lastEnergyPublish < 5000) return; // every 5s
+  lastEnergyPublish = millis();
+
+  float busVoltage = ina219.getBusVoltage_V();
+  float current_mA = ina219.getCurrent_mA();
+  float watts = busVoltage * (current_mA / 1000.0);
+
+  char payload[16];
+  snprintf(payload, sizeof(payload), "%.2f", watts);
+  mqtt.publish(topicEnergy, payload, true);
+}
